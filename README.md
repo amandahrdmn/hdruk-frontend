@@ -1,40 +1,16 @@
-# Laravel Breeze - Next.js Edition ▲
+# Event Page Scaffold ▲
 
 ## Introduction
 
-This repository is an implementation of the [Laravel Breeze](https://laravel.com/docs/starter-kits) application / authentication starter kit frontend in [Next.js](https://nextjs.org). All of the authentication boilerplate is already written for you - powered by [Laravel Sanctum](https://laravel.com/docs/sanctum), allowing you to quickly begin pairing your beautiful Next.js frontend with a powerful Laravel backend.
+This repository is a front end project tied to a technical test. It is based in Next.js v15+ and is linked to a Laravel RESTful API available [here](https://github.com/amandahrdmn/hdruk-backend). This document is solely focused on the frontend Next.js portion of the technical test. For backend API walkthrough, documentation and acceptance criteria, please see the backend repo.
 
-## Official Documentation
+## Walkthrough
 
 ### Installation
 
-First, create a Next.js compatible Laravel backend by installing Laravel Breeze into a [fresh Laravel application](https://laravel.com/docs/installation) and installing Breeze's API scaffolding:
+First, ensure you have set up the backend API correctly and have set all necessary .env variables (see [the backend repository](https://github.com/amandahrdmn/hdruk-backend) for detailed instructions):
 
-```bash
-# Create the Laravel application...
-laravel new next-backend
-
-cd next-backend
-
-# Install Breeze and dependencies...
-composer require laravel/breeze --dev
-
-php artisan breeze:install api
-
-# Run database migrations...
-php artisan migrate
-```
-
-Next, ensure that your application's `APP_URL` and `FRONTEND_URL` environment variables are set to `http://localhost:8000` and `http://localhost:3000`, respectively.
-
-After defining the appropriate environment variables, you may serve the Laravel application using the `serve` Artisan command:
-
-```bash
-# Serve the application...
-php artisan serve
-```
-
-Next, clone this repository and install its dependencies with `yarn install` or `npm install`. Then, copy the `.env.example` file to `.env.local` and supply the URL of your backend:
+Next, clone this repository and install its dependencies with `npm install`. Then, copy the `.env.example` file to `.env.local` and supply the URL of your backend:
 
 ```
 NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
@@ -46,46 +22,57 @@ Finally, run the application via `npm run dev`. The application will be availabl
 npm run dev
 ```
 
-> Note: Currently, we recommend using `localhost` during local development of your backend and frontend to avoid CORS "Same-Origin" issues.
+### Events Page
 
-### Authentication Hook
+A page displaying all events and their details can be found at `http://localhost:3000/events`. You will also be able to register for an event and cancel event registration (these increase/decrease registrations count for an event via the API).
 
-This Next.js application contains a custom `useAuth` React hook, designed to abstract all authentication logic away from your pages. In addition, the hook can be used to access the currently authenticated user:
+#### Frontend API Endpoints
 
-```js
-const ExamplePage = () => {
-    const { logout, user } = useAuth({ middleware: 'auth' })
+This frontend API depends on the following backend endpoints:
 
-    return (
-        <>
-            <p>{user?.name}</p>
+- `GET /api/events` index endpoint to render the events page list.
+- `GET /api/events/{id}` show endpoint used to refresh one event after registration/cancellation
+- `PUT /api/events/{id}/register` increases event registrations count by 1
+- `PUT /api/events/{id}/cancel-registration` decreases event registrations count by 1
 
-            <button onClick={logout}>Sign out</button>
-        </>
-    )
-}
+The frontend expects each event object (returned by `/api/events` and `/api/events/{id}`) to include at least: `id`, `name`, `time`, and `registrations`.
+An HTTP 200 status is expected for the `/api/events/{id}/register` and `/api/events/{id}/cancel-registration` endpoints.
 
-export default ExamplePage
-```
+For more detailed information on the backend repository's endpoints, it can be found here: [hdruk-backend](https://github.com/amandahrdmn/hdruk-backend).
 
-> Note: You will need to use [optional chaining](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining) (`user?.name` instead of `user.name`) when accessing properties on the user object to account for Next.js's initial server-side render.
+#### Considerations/Assumptions
 
-### Named Routes
+- Client-side API calls are proxied through Next.js to avoid direct backend API calls.
+- Assumption of no authentication and per-user registration/cancellation needed. Registration/cancellation only increase/decrease a registration count stored in the DB; they do not add user-event combinations.
+- Assumption of no cross-client syncing necessary. If so, this would be done via a websocket on a per-event basis.
+- Real-time data updates occur via a separate (proxied) API call to retrieve the updated event data, which is then used to update the relevant event's displayed information.
+- Event data is not re-rendered en masse on event registration/cancellation: this is done on a per-event basis, dependent on registration/cancellation success.
 
-For convenience, [Ziggy](https://github.com/tighten/ziggy#spas-or-separate-repos) may be used to reference your Laravel application's named route URLs from your React application.
+## Setup Requirements
 
-## Contributing
+Tested using node v24+
 
-Thank you for considering contributing to Breeze Next! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Criteria
 
-## Code of Conduct
+- [x] Display a list of events with their name, date and current registration count
+- [x] Include a “Register” and “Cancel Registration” button next to each event that increases / decreases the count in real-time
+- [x] Ensure the UI updates efficiently after a registration (ie. Simulate real-time updates without a full page reload)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Out of Scope
 
-## Security Vulnerabilities
+- Authentication
+- Per-user registration & identity tracking
+- Cross-client live sync
+- Automated front end testing (e.g. Cypress)
 
-Please review [our security policy](https://github.com/laravel/breeze-next/security/policy) on how to report security vulnerabilities.
+## Verification Steps
+
+1. Open `http://localhost:3000/events`
+2. Click the 'Register' button and verify the event count has increased for the correct event
+3. Click the 'Cancel Registration' button and verify the event count has decreased for the correct event
+4. Verify lack of full page reload and reload/rehydration of updated event via inspection of the Network tab
+
 
 ## License
 
-Laravel Breeze Next is open-sourced software licensed under the [MIT license](LICENSE.md).
+This Event Page Scaffold project is open-sourced software licensed under the [MIT license](LICENSE.md).
